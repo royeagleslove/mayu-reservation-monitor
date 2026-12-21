@@ -28,6 +28,7 @@ DATE_PATTERN = re.compile(
 )
 
 
+
 def get_schedule():
     response = requests.get(
         URL,
@@ -39,13 +40,21 @@ def get_schedule():
     soup = BeautifulSoup(response.text, "html.parser")
     page_text = soup.get_text(" ", strip=True)
 
-    start = page_text.find("スケジュール")
-    end = page_text.find("セラピストコメント", start + 1)
+    # 空白や改行の違いをなくして見出しを探す
+    normalized_text = re.sub(r"\s+", "", page_text)
 
-    if start == -1 or end == -1:
-        raise RuntimeError("スケジュール欄を確認できませんでした")
+    start = normalized_text.find("スケジュール")
+    end = normalized_text.find("セラピストコメント")
 
-    schedule_text = page_text[start + len("スケジュール"):end]
+    if start == -1 or end == -1 or end <= start:
+        print("ページタイトル:", soup.title.get_text(strip=True) if soup.title else "不明")
+        print("スケジュール見出し:", start)
+        print("コメント見出し:", end)
+        raise RuntimeError("スケジュール欄を取得できません。ページ構造を確認してください。")
+
+    schedule_text = normalized_text[
+        start + len("スケジュール"):end
+    ]
 
     dates = list(DATE_PATTERN.finditer(schedule_text))
     entries = []
@@ -60,16 +69,19 @@ def get_schedule():
             segment = schedule_text[date_match.start():segment_end]
 
             for time_match in TIME_PATTERN.finditer(segment):
-                date_text = date_match.group()
-                time_text = time_match.group()
-
-                # 満枠・お休みではなく、数字の時間だけを記録
-                entries.append(f"{date_text} {time_text}")
+                entries.append(
+                    f"{date_match.group()} {time_match.group()}"
+                )
     else:
         for match in TIME_PATTERN.finditer(schedule_text):
             entries.append(match.group())
 
+    if not entries:
+        print("取得したスケジュール欄:", schedule_text)
+        print("数字の時間表記が見つかりませんでした。")
+
     return sorted(set(entries))
+
 
 
 def save_state(entries):
