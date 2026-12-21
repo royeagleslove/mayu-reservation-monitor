@@ -37,7 +37,8 @@ def get_schedule():
     )
     response.raise_for_status()
 
-    soup = BeautifulSoup(response.text, "html.parser")
+    response.encoding = response.apparent_encoding
+soup = BeautifulSoup(response.text, "html.parser")
     page_text = soup.get_text(" ", strip=True)
 
     # 空白や改行の違いをなくして見出しを探す
