@@ -1,0 +1,17 @@
+name: Test Notification
+
+on:
+  workflow_dispatch:
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test notification
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          curl -f \
+            -H "Title: Grow予約監視テスト" \
+            -d "GitHub Actionsからのテスト通知です。通知設定は正常です。" \
+            "https://ntfy.sh/${NTFY_TOPIC}"
