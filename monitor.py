@@ -104,7 +104,7 @@ def send_notification(new_entries):
         f"https://ntfy.sh/{NTFY_TOPIC}",
         data=message.encode("utf-8"),
         headers={
-            "Title": "Grow予約 空き時間のお知らせ",
+            "Title": "Grow Reservation Available",
             "Priority": "high"
         },
         timeout=30
