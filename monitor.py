@@ -29,7 +29,7 @@ DATE_PATTERN = re.compile(
 
 
 
-    def get_schedule():
+def get_schedule():
     for attempt in range(3):
         try:
             response = requests.get(
@@ -44,9 +44,6 @@ DATE_PATTERN = re.compile(
                 raise
             import time
             time.sleep(10)
-
-    response.encoding = response.apparent_encoding
-    response.raise_for_status()
 
     response.encoding = response.apparent_encoding
     soup = BeautifulSoup(response.text, "html.parser")
