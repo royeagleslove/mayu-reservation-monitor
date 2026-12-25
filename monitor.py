@@ -30,11 +30,20 @@ DATE_PATTERN = re.compile(
 
 
 def get_schedule():
-    response = requests.get(
-        URL,
-        headers={"User-Agent": "Mozilla/5.0"},
-        timeout=30
-    )
+    for attempt in range(3):
+    try:
+        response = requests.get(
+            URL,
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=30
+        )
+        response.raise_for_status()
+        break
+    except requests.exceptions.RequestException:
+        if attempt == 2:
+            raise
+        import time
+        time.sleep(10)
     response.raise_for_status()
 
     response.encoding = response.apparent_encoding
